@@ -561,3 +561,4 @@ body:has(.theme-xmas) { background: #F3F1EA; }
   display: inline-block; margin: 12px 0 4px; padding: 8px 16px; border-radius: 999px;
   background: var(--gold); color: #1E2B22; font-weight: 700; font-size: 16px;
 }
+.pin-help { margin: 0 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft); font-size: 14px; font-weight: 600; }

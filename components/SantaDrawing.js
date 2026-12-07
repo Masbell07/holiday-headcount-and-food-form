@@ -106,6 +106,7 @@ export default function SantaDrawing() {
                 ? "Then enter your secret PIN to see who you got. Passing the phone around? Tap \"Done\" before handing it on."
                 : "Names haven't been drawn yet. After Thanksgiving dinner, tap your name here and enter your PIN to see who you got."}
             </p>
+            {drawn && <p className="pin-help">🔑 If you can't remember your PIN, ask Mel to reset it.</p>}
             {names.length === 0 ? (
               <p className="muted">Nobody has signed up yet.</p>
             ) : (
@@ -126,7 +127,7 @@ export default function SantaDrawing() {
                           <button className="btn" type="submit" disabled={busy || pin.length !== 4}>{busy ? "Checking…" : "Show my match"}</button>
                         </div>
                         {error && <p className="banner error" role="alert">{error}</p>}
-                        <p className="small muted">Forgot your PIN? Ask the host to reset it.</p>
+                        <p className="small muted">If you can't remember your PIN, ask Mel to reset it.</p>
                       </form>
                     ) : (
                       <button type="button" className="name-btn" disabled={!drawn}
