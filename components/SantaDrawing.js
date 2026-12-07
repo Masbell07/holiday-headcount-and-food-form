@@ -18,6 +18,9 @@ export default function SantaDrawing() {
   const [loadError, setLoadError] = useState("");
   const [who, setWho] = useState("");
   const [pin, setPin] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [newPin, setNewPin] = useState("");
+  const [newPin2, setNewPin2] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null); // { name, match }
@@ -40,14 +43,14 @@ export default function SantaDrawing() {
     return () => clearInterval(t);
   }, [load]);
 
-  async function show(e) {
-    e.preventDefault();
+  async function show(e, pinOverride) {
+    e?.preventDefault();
     if (!who || busy) return;
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/ss", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "reveal", id: who, pin, token: deviceToken(who) }),
+        body: JSON.stringify({ action: "reveal", id: who, pin: pinOverride ?? pin, token: deviceToken(who) }),
       });
       const data = await res.json().catch(() => ({ error: "Something went wrong. Try again." }));
       if (!res.ok) { setError(data.error || "Something went wrong. Try again."); setPin(""); pinRef.current?.focus(); return; }
@@ -59,8 +62,33 @@ export default function SantaDrawing() {
     }
   }
 
+  // Set a new PIN from the phone this person signed up on, then show their match right away.
+  async function saveNewPin(e) {
+    e.preventDefault();
+    if (busy) return;
+    if (newPin !== newPin2) { setError("Those two PINs don't match. Try again."); return; }
+    setBusy(true); setError("");
+    try {
+      const res = await fetch("/api/ss", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "resetPin", id: who, token: deviceToken(who), pin: newPin }),
+      });
+      const data = await res.json().catch(() => ({ error: "Something went wrong. Try again." }));
+      if (!res.ok) { setError(data.error || "Something went wrong. Try again."); return; }
+    } catch {
+      setError("Couldn't reach the server. Check your connection and try again."); return;
+    } finally {
+      setBusy(false);
+    }
+    const fresh = newPin;
+    setResetting(false); setNewPin(""); setNewPin2(""); setPin(fresh);
+    await show(null, fresh);
+  }
+
+  const pickName = (id) => { setWho(id); setPin(""); setError(""); setResetting(false); setNewPin(""); setNewPin2(""); };
+
   function done() {
-    setResult(null); setWho(""); setPin(""); setError("");
+    setResult(null); setWho(""); setPin(""); setError(""); setResetting(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -106,7 +134,7 @@ export default function SantaDrawing() {
                 ? "Then enter your secret PIN to see who you got. Passing the phone around? Tap \"Done\" before handing it on."
                 : "Names haven't been drawn yet. After Thanksgiving dinner, tap your name here and enter your PIN to see who you got."}
             </p>
-            {drawn && <p className="pin-help">🔑 If you can't remember your PIN, ask Mel to reset it.</p>}
+            {drawn && <p className="pin-help">🔑 Forgot your PIN? Tap your name. On the phone you signed up with, you can set a new one. Otherwise ask Mel to reset it.</p>}
             {names.length === 0 ? (
               <p className="muted">Nobody has signed up yet.</p>
             ) : (
@@ -114,10 +142,26 @@ export default function SantaDrawing() {
                 {names.map((p) => (
                   <li key={p.id}>
                     {who === p.id && drawn ? (
+                      resetting ? (
+                        <form className="pin-panel" onSubmit={saveNewPin} noValidate>
+                          <div className="pin-head">
+                            <strong>{p.name}: new PIN</strong>
+                            <button type="button" className="link" onClick={() => { setResetting(false); setError(""); }}>Back</button>
+                          </div>
+                          <label htmlFor="newpin">New 4-number PIN</label>
+                          <input id="newpin" type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off" className="pin-input" placeholder="••••"
+                            value={newPin} onChange={(e) => { setNewPin(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} />
+                          <label htmlFor="newpin2">Type it again</label>
+                          <input id="newpin2" type="password" inputMode="numeric" pattern="[0-9]*" maxLength={4} autoComplete="off" className="pin-input" placeholder="••••"
+                            value={newPin2} onChange={(e) => { setNewPin2(e.target.value.replace(/\D/g, "").slice(0, 4)); setError(""); }} />
+                          {error && <p className="banner error" role="alert">{error}</p>}
+                          <button className="btn" type="submit" disabled={busy || newPin.length !== 4 || newPin2.length !== 4}>{busy ? "Saving…" : "Save PIN & show my match"}</button>
+                        </form>
+                      ) : (
                       <form className="pin-panel" onSubmit={show} noValidate>
                         <div className="pin-head">
                           <strong>{p.name}</strong>
-                          <button type="button" className="link" onClick={() => { setWho(""); setPin(""); setError(""); }}>Not me</button>
+                          <button type="button" className="link" onClick={() => pickName("")}>Not me</button>
                         </div>
                         <label htmlFor="pin">Enter your secret PIN</label>
                         <div className="row">
@@ -127,11 +171,16 @@ export default function SantaDrawing() {
                           <button className="btn" type="submit" disabled={busy || pin.length !== 4}>{busy ? "Checking…" : "Show my match"}</button>
                         </div>
                         {error && <p className="banner error" role="alert">{error}</p>}
-                        <p className="small muted">If you can't remember your PIN, ask Mel to reset it.</p>
+                        {deviceToken(p.id) ? (
+                          <button type="button" className="link" onClick={() => { setResetting(true); setError(""); setTimeout(() => document.getElementById("newpin")?.focus(), 50); }}>Forgot your PIN? Set a new one</button>
+                        ) : (
+                          <p className="small muted">Forgot your PIN? You can set a new one on the phone you signed up with, or ask Mel to reset it.</p>
+                        )}
                       </form>
+                      )
                     ) : (
                       <button type="button" className="name-btn" disabled={!drawn}
-                        onClick={() => { setWho(p.id); setPin(""); setError(""); setTimeout(() => pinRef.current?.focus(), 50); }}>
+                        onClick={() => { pickName(p.id); setTimeout(() => pinRef.current?.focus(), 50); }}>
                         <span>{p.name}</span>
                         {drawn && <span className="name-go" aria-hidden="true">›</span>}
                       </button>
