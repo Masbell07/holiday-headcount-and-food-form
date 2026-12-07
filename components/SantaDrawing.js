@@ -30,7 +30,7 @@ export default function SantaDrawing() {
       setInfo(await res.json());
       setLoadError("");
     } catch {
-      setLoadError("Couldn't load Secret Santa. Check your connection and refresh.");
+      setLoadError("Couldn't load Dirty Santa. Check your connection and refresh.");
     }
   }, []);
 
@@ -72,11 +72,12 @@ export default function SantaDrawing() {
       <header className="hero">
         <Snow />
         <div className="hero-inner">
-          <p className="eyebrow">Our family gift exchange</p>
-          <h1>Secret Santa <span>Drawing</span></h1>
+          <p className="eyebrow">Our family gag gift exchange</p>
+          <h1>Dirty Santa <span>Drawing</span></h1>
           <p className="when">
             {!info ? "" : drawn ? "Names have been drawn! Tap your name and enter your PIN." : "Names haven't been drawn yet. Check back after Thanksgiving dinner."}
           </p>
+          <p className="gag-banner">🤡 Gag gifts only!</p>
           {info?.budget && <p className="where">Gift budget: <strong>{info.budget}</strong></p>}
         </div>
       </header>
@@ -88,13 +89,13 @@ export default function SantaDrawing() {
           <p className="muted">Loading…</p>
         ) : result ? (
           <div className="card reveal">
-            <p className="eyebrow">{result.name}, you're Secret Santa for</p>
+            <p className="eyebrow">{result.name}, you're Dirty Santa for</p>
             <h2 className="reveal-name">{result.match.name}</h2>
             {info?.budget && <p className="muted">Budget: {info.budget}</p>}
-            <Detail label="Wish list" text={result.match.wishlist} empty="No wish list yet. Ask around (quietly!) for ideas." />
+            <Detail label="Gag gift hints" text={result.match.wishlist} empty="No hints. Get creative (and ask around quietly)!" />
             {result.match.sizes && <Detail label="Sizes" text={result.match.sizes} />}
-            {result.match.avoid && <Detail label="Please avoid" text={result.match.avoid} />}
-            <p className="small muted">Keep it secret! Screenshot this if you want to remember the wish list.</p>
+            {result.match.avoid && <Detail label="Off limits" text={result.match.avoid} />}
+            <p className="small muted">🤡 Remember: gag gifts only! Keep it secret, and screenshot this if you want to remember the hints.</p>
             <button type="button" className="btn wide" onClick={done}>Done, hide this</button>
           </div>
         ) : (
@@ -138,7 +139,7 @@ export default function SantaDrawing() {
                 ))}
               </ul>
             )}
-            {!drawn && info?.open && <a className="btn" href="/xmas-ss">Not signed up? Join Secret Santa</a>}
+            {!drawn && info?.open && <a className="btn" href="/xmas-ss">Not signed up? Join Dirty Santa</a>}
           </div>
         )}
       </section>

@@ -49,7 +49,7 @@ export default function SantaPage() {
       setInfo(await res.json());
       setLoadError("");
     } catch {
-      setLoadError("Couldn't load Secret Santa. Check your connection and refresh.");
+      setLoadError("Couldn't load Dirty Santa. Check your connection and refresh.");
     }
     const ms = list || readMine();
     const kept = [];
@@ -110,7 +110,7 @@ export default function SantaPage() {
     if (!r.ok) { setMessage({ kind: "error", text: r.data.error }); return; }
     const next = mine.filter((x) => x.id !== id);
     store.set(MINE, next);
-    setMessage({ kind: "ok", text: `${name} left Secret Santa.` });
+    setMessage({ kind: "ok", text: `${name} left Dirty Santa.` });
     const kept = await load(next);
     if (!kept.length) { setForm(blank()); setFormFor("new"); }
   }
@@ -130,13 +130,14 @@ export default function SantaPage() {
       <header className="hero">
         <Snow />
         <div className="hero-inner">
-          <p className="eyebrow">Our family gift exchange</p>
-          <h1>Secret Santa <span>2026</span></h1>
+          <p className="eyebrow">Our family gag gift exchange</p>
+          <h1>Dirty Santa <span>2026</span></h1>
           <p className="when">{statusLine}</p>
           {info?.budget && <p className="where">Gift budget: <strong>{info.budget}</strong></p>}
+          <p className="gag-banner">🤡 Gag gifts only! Think funny, weird and ridiculous, not nice.</p>
           <p className="where">Join if you want to take part. We'll draw names on Thanksgiving.</p>
           {drawn ? <a href="/xmas-ss-drawing" className="cta">See who you got</a> : <a href="#santa-card" className="cta" onClick={(e) => { e.preventDefault(); scrollToCard(); }}>
-            {people.length ? "See my sign-ups" : open ? "Join Secret Santa" : "See details"}
+            {people.length ? "See my sign-ups" : open ? "Join Dirty Santa" : "See details"}
           </a>}
         </div>
       </header>
@@ -160,7 +161,7 @@ export default function SantaPage() {
                       <div>
                         <strong>{entry.name}</strong>
                         {entry.household && <span className="small muted"> · {entry.household}</span>}
-                        <p className="small muted">{!entry.hasPin ? "No PIN yet. Tap Edit to add one." : entry.wishlist ? "Wish list added" : "No wish list yet"}</p>
+                        <p className="small muted">{!entry.hasPin ? "No PIN yet. Tap Edit to add one." : entry.wishlist ? "Gag gift hints added" : "No hints yet"}</p>
                       </div>
                       {open && (
                         confirmLeave === entry.id ? (
@@ -185,7 +186,7 @@ export default function SantaPage() {
 
         {showForm ? (
           <form className="card" onSubmit={submit} noValidate>
-            <h2>{formFor !== "new" ? `Edit ${views[formFor]?.entry.name || "sign-up"}` : people.length ? "Add another person" : "Join Secret Santa"}</h2>
+            <h2>{formFor !== "new" ? `Edit ${views[formFor]?.entry.name || "sign-up"}` : people.length ? "Add another person" : "Join Dirty Santa"}</h2>
             <p className="muted small">
               {people.length && formFor === "new"
                 ? "Each person is entered and drawn separately."
@@ -200,16 +201,16 @@ export default function SantaPage() {
             <label htmlFor="ss-house">Household <span className="opt">(optional)</span></label>
             <input id="ss-house" value={form.household} onChange={(e) => update({ household: e.target.value })} placeholder="e.g. Rhodes" />
             <p className="hint">People with the same household won't draw each other. Leave it blank if you don't mind.</p>
-            <label htmlFor="ss-wish">Wish list <span className="opt">(optional)</span></label>
-            <textarea id="ss-wish" rows={4} value={form.wishlist} onChange={(e) => update({ wishlist: e.target.value })} placeholder="Gift ideas, favorite stores, hobbies, links…" />
+            <label htmlFor="ss-wish">Gag gift hints <span className="opt">(optional)</span></label>
+            <textarea id="ss-wish" rows={4} value={form.wishlist} onChange={(e) => update({ wishlist: e.target.value })} placeholder="Inside jokes, things that would make you laugh, your weirdest obsessions…" />
             <label htmlFor="ss-sizes">Sizes <span className="opt">(optional)</span></label>
             <input id="ss-sizes" value={form.sizes} onChange={(e) => update({ sizes: e.target.value })} placeholder="e.g. Shirt M, socks 9" />
-            <label htmlFor="ss-avoid">Please avoid <span className="opt">(optional)</span></label>
+            <label htmlFor="ss-avoid">Off limits <span className="opt">(optional)</span></label>
             <input id="ss-avoid" value={form.avoid} onChange={(e) => update({ avoid: e.target.value })} placeholder="e.g. Nut allergy, no candles" />
             {message && <p className={`banner ${message.kind}`} role="status">{message.text}</p>}
             <div className="row">
               <button className="btn" type="submit" disabled={saving || !form.name.trim() || (formFor === "new" ? form.pin.length !== 4 : form.pin.length > 0 && form.pin.length !== 4)}>
-                {saving ? "Saving…" : formFor !== "new" ? "Save changes" : people.length ? "Add to Secret Santa" : "Count me in"}
+                {saving ? "Saving…" : formFor !== "new" ? "Save changes" : people.length ? "Add to Dirty Santa" : "Count me in"}
               </button>
               {people.length > 0 && <button type="button" className="link" onClick={() => { setFormFor(null); setMessage(null); }}>Cancel</button>}
             </div>
@@ -242,9 +243,10 @@ export default function SantaPage() {
       <section className="guests how">
         <div className="section-head"><h2>How it works</h2></div>
         <ol>
+          <li>It's a <strong>gag gift</strong> exchange: the goal is a laugh, not a nice present. Keep it family-friendly.</li>
           <li>Join by Thanksgiving and pick a secret 4-number PIN. You can sign up your partner or kids from the same phone; each person gets their own PIN and is drawn separately.</li>
           <li>We draw names on Thanksgiving Day. Nobody gets themselves or someone from their household.</li>
-          <li>After dinner, open the drawing link, pick your name and enter your PIN to secretly see who you're shopping for. Any phone works.</li>
+          <li>After dinner, open the drawing link, pick your name and enter your PIN to secretly see who you're finding a gag gift for. Any phone works.</li>
         </ol>
         <p><a className="link" href="/xmas">Christmas dinner RSVP →</a></p>
       </section>

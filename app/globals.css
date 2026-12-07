@@ -472,7 +472,7 @@ input:disabled, select:disabled { opacity: 0.5; }
 body:has(.theme-xmas) { background: #F3F1EA; }
 .nowrap { white-space: nowrap; }
 
-/* Secret Santa */
+/* Dirty Santa */
 .santa { display: flex; flex-direction: column; padding-bottom: 40px; }
 .santa-stats { grid-template-columns: 1fr 1fr; max-width: 520px; margin-left: auto; margin-right: auto; }
 .santa-main { max-width: 560px; width: calc(100% - 32px); margin: 28px auto 0; scroll-margin-top: 16px; }
@@ -504,7 +504,7 @@ body:has(.theme-xmas) { background: #F3F1EA; }
   .reveal-name { font-size: 34px !important; }
   .seg button { padding: 10px 12px; font-size: 13px; }
 }
-/* Secret Santa keeps its natural order on phones (the dinner pages reorder sections) */
+/* Dirty Santa keeps its natural order on phones (the dinner pages reorder sections) */
 .santa > * { order: 0 !important; }
 .santa .leaves { opacity: 0.55; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 12px; }
@@ -557,3 +557,7 @@ body:has(.theme-xmas) { background: #F3F1EA; }
 .cancelled-wrap { max-width: 560px; width: calc(100% - 32px); margin: 28px auto 0; }
 @media (max-width: 880px) { .cancelled-wrap { order: 2; } }
 .status-card .pill.no { background: var(--bad-soft); color: var(--bad); }
+.gag-banner {
+  display: inline-block; margin: 12px 0 4px; padding: 8px 16px; border-radius: 999px;
+  background: var(--gold); color: #1E2B22; font-weight: 700; font-size: 16px;
+}

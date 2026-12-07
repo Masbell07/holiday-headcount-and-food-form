@@ -46,7 +46,7 @@ export default function SantaHost({ onLoggedOut }) {
     return r.data;
   }
 
-  if (!d) return <section className="card host-card"><h2>Secret Santa</h2><p className="muted">Loading…</p></section>;
+  if (!d) return <section className="card host-card"><h2>Dirty Santa</h2><p className="muted">Loading…</p></section>;
 
   const byId = Object.fromEntries(d.entries.map((e) => [e.id, e]));
   const drawn = Boolean(d.matches);
@@ -59,7 +59,7 @@ export default function SantaHost({ onLoggedOut }) {
   return (
     <section className="card host-card santa-host">
       <div className="row spread">
-        <h2>Secret Santa</h2>
+        <h2>Dirty Santa</h2>
         <a className="link" href="/xmas-ss">View the page</a>
       </div>
       <p className="small muted">{status}</p>
@@ -152,7 +152,7 @@ export default function SantaHost({ onLoggedOut }) {
                   )}
                   {openId === e.id && (
                     <div className="small" style={{ marginTop: 6 }}>
-                      <p><strong>Wish list:</strong> {e.wishlist || <span className="muted">none</span>}</p>
+                      <p><strong>Gag gift hints:</strong> {e.wishlist || <span className="muted">none</span>}</p>
                       {e.sizes && <p><strong>Sizes:</strong> {e.sizes}</p>}
                       {e.avoid && <p><strong>Avoid:</strong> {e.avoid}</p>}
                     </div>
@@ -172,9 +172,9 @@ export default function SantaHost({ onLoggedOut }) {
       )}
 
       <div className="row" style={{ marginTop: 10 }}>
-        <label htmlFor="ss-reset" className="small">Start Secret Santa over: type RESET</label>
+        <label htmlFor="ss-reset" className="small">Start Dirty Santa over: type RESET</label>
         <input id="ss-reset" value={resetText} onChange={(e) => setResetText(e.target.value)} style={{ maxWidth: 120 }} autoComplete="off" />
-        <button className="btn danger-btn" disabled={resetText !== "RESET"} onClick={async () => { if (await act({ action: "reset", confirm: "RESET" }, "Secret Santa cleared.")) setResetText(""); }}>Clear sign-ups</button>
+        <button className="btn danger-btn" disabled={resetText !== "RESET"} onClick={async () => { if (await act({ action: "reset", confirm: "RESET" }, "Dirty Santa cleared.")) setResetText(""); }}>Clear sign-ups</button>
       </div>
     </section>
   );

@@ -1,9 +1,9 @@
 import SantaPage from "@/components/SantaPage";
 
 export const metadata = {
-  title: "Secret Santa 2026",
-  description: "Join our family Secret Santa. Names are drawn on Thanksgiving.",
-  openGraph: { title: "Secret Santa 2026 🎁", description: "Join our family Secret Santa. Names are drawn on Thanksgiving." },
+  title: "Dirty Santa 2026",
+  description: "Join our family Dirty Santa. Funny gifts only!",
+  openGraph: { title: "Dirty Santa 2026 🤡", description: "Join our family Dirty Santa. Funny gifts only!" },
 };
 export const viewport = { themeColor: "#123524" };
 
